@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#112f43"><meta name="refnote-version" content="1.4">
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#112f43"><meta name="refnote-version" content="1.5">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="description" content="냉매 물성, 포화 상태, 냉방능력 및 필요 유량과 과냉도를 기기에서 계산합니다.">
 <link rel="manifest" href="./app.webmanifest">
@@ -88,19 +88,35 @@ header .flex{gap:7px}
 @media(max-width:345px){.switchPair button{padding:0 7px}#basis{letter-spacing:-.55px;font-size:15px}.inletSwitch{margin-bottom:-2px}}
 
 
+.tabs button{padding-inline:12px;white-space:nowrap}
+.evapTabs{display:grid;grid-template-columns:1fr 1fr}
+.evapGoalBox{padding:10px 12px;border-radius:12px;background:var(--tint);display:grid;align-items:center;gap:10px;grid-template-columns:1fr 1fr}
+.evapGoalBox label{min-width:0;color:var(--accent)}
+.evapHelp{font-size:13px;line-height:1.5;color:var(--muted)}
+.presets{display:flex;gap:4px;justify-content:flex-end;flex-wrap:wrap;align-items:center;padding-top:20px}
+.presets button{flex:1;min-height:42px;padding:5px 4px;font-size:13px;border:1px solid var(--line);background:var(--sheet);color:var(--accent)}
+.evapTrack{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;padding:12px 0}
+.evapTrack div{padding:10px;background:var(--tint);color:var(--accent);display:flex;align-items:center;flex-direction:column;gap:3px;border-radius:12px}
+.evapTrack b{font-size:17px}
+.evapMsg{line-height:1.55}
+@media(max-width:760px){.tabs button{font-size:15px;letter-spacing:-.55px;flex:1;min-width:0;padding:12px 0}.tabs{justify-content:space-between}}
+@media(max-width:380px){.tabs button{font-size:14px}.evapGoalBox{padding:9px;gap:7px}.evapTrack b{font-size:15px}.presets button{font-size:12px;padding-inline:1px}.evapHelp{font-size:12px}}
+@media(max-width:348px){.evapGoalBox{grid-template-columns:1fr}.presets{padding:0}.tabs button{font-size:13px}}
+
+
 </style></head>
 <body><section id="quicklook"><h1>냉매노트</h1><p>계산기를 불러오고 있습니다. 계산하려면 JavaScript가 필요합니다.</p></section><div id="app" hidden><header><div class="wrap"><div class="flex"><svg viewBox="0 0 40 40"><path d="M20 2C13 11 6 17 6 25a14 14 0 0 0 28 0C34 17 27 11 20 2Z" fill="#4be0c1"/><path d="M9 25q5-6 11 0t11 0" fill="none" stroke="#11384b" stroke-width="3.5" stroke-linecap="round"/></svg><h1>냉매노트</h1><span id="status" role="status">저장 중…</span></div><button id="about">사용 안내</button></div></header>
 <details class="wrap" id="installGuide"><summary id="installTitle">홈 화면에 추가하는 방법</summary>
 <p id="installDetail">Safari에서 공유 → 홈 화면에 추가 → 웹 앱으로 열기 → 추가를 누르세요. 인터넷에 연결된 상태로 홈 화면의 냉매노트를 다시 열어 ‘오프라인 준비 완료’를 확인하세요.</p>
 <button id="retryOffline" hidden>인터넷 연결 후 다시 시도</button></details>
-<nav class="wrap tabs"><button class="on">냉매 물성</button><button>포화·건도</button><button>냉방능력</button></nav>
+<nav class="wrap tabs"><button class="on">냉매 물성</button><button>포화·건도</button><button>냉방능력</button><button>증발기</button></nav>
 <main class="wrap"><section class="panel"><div id="goals"></div><div class="head"><h2>운전 조건</h2><button id="reset">예시 복원</button></div>
 <div class="grid config"><label>냉매<select id="gas"><option>R134a</option><option>R1234yf</option><option>R290</option><option>R744</option></select></label><label>압력 단위<select id="punit"><option>bar</option><option>kPa</option><option>MPa</option><option>psi</option><option>kgf/cm²</option></select></label><label>압력 기준<select id="unit"><option value="g">게이지압</option><option value="a">절대압</option></select></label></div>
 <hr><form id="form"><div class="grid" id="fields"></div><button id="run">결과 보기</button></form>
 <p class="note" id="hint"></p></section>
 <section class="panel" id="output"><div class="head"><h2 id="title">계산 결과</h2><span id="phase" class="tag"></span></div><div id="result" aria-live="polite"></div><div class="flex actionrow"><button id="returnTop">조건 수정</button><button id="export">결과 복사</button></div></section></main>
-<footer class="wrap">냉매노트 1.4　·　CoolProp 공개 상태방정식　·　IIR 기준
-<details><summary>계산 기준과 적용 범위</summary><p><span id="refatm">압력 환산 시 대기압을 1.01325 bar로 가정합니다.</span> 기액 공존 상태에서는 압력과 온도만으로 건도를 정할 수 없습니다. 포화·건도에서 건도를 입력하세요. 입력 온도 범위는 −50 ~ 135 °C이며, 최대 압력은 <span id="ranges">R744 150 bar(a), 나머지는 60 bar(a)</span>입니다. 최저 압력은 −50 °C의 포화압력입니다. 임계점 근방 일부 구간은 제외합니다.</p><p>OCR(%) = 100 × 오일 질량유량 ÷ (냉매 + 오일 질량유량). 순냉매 유량 = 합산 유량 × (1 − OCR ÷ 100). 필요 합산 유량 = 필요 순냉매 유량 ÷ (1 − OCR ÷ 100). 순냉매 유량을 직접 입력하면 OCR로 오일 유량을 역산하며 냉매를 중복 차감하지 않습니다.</p>
+<footer class="wrap">냉매노트 1.5　·　CoolProp 공개 상태방정식　·　IIR 기준
+<details><summary>계산 기준과 적용 범위</summary><p><span id="refatm">압력 환산 시 대기압을 1.01325 bar로 가정합니다.</span> 기액 공존 상태에서는 압력과 온도만으로 건도를 정할 수 없습니다. 포화·건도에서 건도를 입력하세요. 입력 온도 범위는 −50 ~ 135 °C이며, 최대 압력은 <span id="ranges">R744 150 bar(a), 나머지는 60 bar(a)</span>입니다. 최저 압력은 −50 °C의 포화압력입니다. 임계점 근방 일부 구간은 제외합니다.</p><p>증발기 출구의 총 엔탈피 유량은 팽창밸브 입구의 총 엔탈피 유량에 흡수열량을 더한 값입니다. 냉매와 오일은 각 지점에서 같은 온도로 가정합니다. 냉매가 포화 상태이면 건도 = (냉매 엔탈피 − 포화액 엔탈피) ÷ 증발잠열입니다. 유량이 있어야 kW와 건도를 환산할 수 있습니다.</p><p>OCR(%) = 100 × 오일 질량유량 ÷ (냉매 + 오일 질량유량). 순냉매 유량 = 합산 유량 × (1 − OCR ÷ 100). 필요 합산 유량 = 필요 순냉매 유량 ÷ (1 − OCR ÷ 100). 순냉매 유량을 직접 입력하면 OCR로 오일 유량을 역산하며 냉매를 중복 차감하지 않습니다.</p>
 <p><b>POE 오일 보정</b>은 팽창밸브 전단부터 증발기 출구까지의 에너지 수지로 추정합니다. 오일 현열(kW) = 오일 유량(kg/h) × 평균 비열(kJ/kg·K) × (흡입온도 − 고압측 출구온도) ÷ 3,600. 각 지점에서 냉매와 오일은 같은 온도로 가정하고 오일 압력에 따른 엔탈피 변화, 용해·혼합열, 열전달 성능 변화는 제외합니다. 냉매와 오일을 합한 엔탈피가 팽창 전후에 같다고 가정하며 건도는 냉매만의 값입니다.</p>
 <p>자료 출처는 BITZER KT-500의 HFC·HFO용 오일 물성표입니다. 참고 비열은 40 °C와 100 °C에서 각각 BSE85K 1.89·2.05, BSE55 1.92·2.09, BSE32 1.94·2.12 kJ/kg·K입니다. 이 구간은 직선으로 보간하고 구간 밖에서는 가까운 끝값으로 고정하여 구간 평균을 구합니다. 기본값 BSE85K는 참고용이며 사용 중인 오일의 등급이나 냉매별 적합성을 뜻하지 않습니다. 공급사 데이터가 있다면 평균 비열을 직접 입력하세요.</p><p>순냉매 기준 능력은 순냉매 질량유량(kg/h) × (흡입 엔탈피 − 팽창밸브 입구 엔탈피) ÷ 3,600으로 계산합니다. 등엔탈피 팽창, 배관 열교환과 압력 강하 무시, 증발기 출구와 압축기 흡입 상태가 같다고 가정합니다. 흡입 배관에서 열을 받으면 실제 증발기 능력보다 높게 계산될 수 있습니다. 오일 현열을 더한 값이 보정 냉방능력입니다. 필요 유량과 과냉도도 같은 식으로 역산합니다. 오일 현열을 제외할 때 필요 순냉매 유량은 3,600 × 목표 냉방능력 ÷ 엔탈피 차이로 계산합니다. 필요 과냉도는 목표에 맞는 고압측 엔탈피를 구한 뒤 해당 압력의 출구온도를 역산하여 응축온도에서 뺍니다. COP는 냉방능력을 입력 소비전력으로 나눈 값입니다.</p><p>공개된 Helmholtz 상태방정식과 포화 곡선 계수를 사용해 기기에서 계산합니다. R134a Tillner-Roth (1994) · R1234yf Richter (2011) · R290 Lemmon (2009) · R744 Span (1996). NIST REFPROP 실행 파일과 데이터는 포함하지 않습니다. 설계 확정 시 원본 물성과 실측값을 확인하세요.</p>
 <details><summary>CoolProp 라이선스</summary><pre>https://github.com/CoolProp/CoolProp
@@ -127,9 +143,9 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 </pre></details></details><button id="back">맨 위로</button></footer>
 <dialog id="summary"><div class="head"><h2>계산 결과</h2><button id="done">닫기</button></div><textarea id="copytext" aria-label="복사할 결과" readonly></textarea><p id="copystate"></p><button id="copy">전체 복사</button></dialog><dialog id="info"><div class="head"><h2>사용 안내</h2><button id="close">닫기</button></div>
-<p><b>압력 단위와 기준</b>은 세 화면에 공통으로 적용됩니다. 단위를 바꾸면 기존 압력이 자동 환산됩니다. (g)는 게이지압, (a)는 절대압입니다. P-h 선도의 로그 눈금은 선택한 단위의 절대압입니다.</p><p><b>냉매 물성</b>에서 압력과 온도, 엔탈피 또는 엔트로피를 입력합니다. 과열증기, 과냉액, 초임계 상태를 확인할 수 있습니다. ± 버튼으로 음수와 양수를 전환합니다. 냉매 변경 시 해당 냉매의 예시 조건이 표시됩니다.</p>
+<p><b>압력 단위와 기준</b>은 모든 화면에 공통으로 적용됩니다. 단위를 바꾸면 기존 압력이 자동 환산됩니다. (g)는 게이지압, (a)는 절대압입니다. P-h 선도의 로그 눈금은 선택한 단위의 절대압입니다.</p><p><b>냉매 물성</b>에서 압력과 온도, 엔탈피 또는 엔트로피를 입력합니다. 과열증기, 과냉액, 초임계 상태를 확인할 수 있습니다. ± 버튼으로 음수와 양수를 전환합니다. 냉매 변경 시 해당 냉매의 예시 조건이 표시됩니다.</p>
 <p><b>포화·건도</b>에서 온도 또는 압력으로 포화액과 포화증기 물성을 함께 조회합니다. 건도 0은 포화액, 1은 포화증기입니다.</p>
-<p><b>흡입온도 또는 과열도</b>를 선택합니다. 과열도는 흡입온도에서 흡입압력의 포화온도를 뺀 값입니다. 선택을 바꾸면 기존 조건이 자동 환산됩니다. 과열도 입력 중 흡입압력을 바꾸면 과열도는 고정되고 흡입온도가 바뀝니다. 0 K는 포화증기로 가정합니다.</p>
+<p><b>증발기</b>에서 팽창 전 압력과 과냉도 또는 밸브 입구온도, 팽창 후 압력, 유량을 지정하세요. 흡수열량(kW)을 넣으면 출구 건도를, 목표 출구 건도를 넣으면 필요한 열량을 계산합니다. 80%는 0.8입니다. 증발기를 통과하며 흡수한 열만 입력하세요. 히터 전력과는 차이가 있을 수 있습니다. 증발기 압력 강하는 무시하며, 과열증기나 과냉액은 건도를 표시하지 않습니다.</p><p><b>흡입온도 또는 과열도</b>를 선택합니다. 과열도는 흡입온도에서 흡입압력의 포화온도를 뺀 값입니다. 선택을 바꾸면 기존 조건이 자동 환산됩니다. 과열도 입력 중 흡입압력을 바꾸면 과열도는 고정되고 흡입온도가 바뀝니다. 0 K는 포화증기로 가정합니다.</p>
 <p><b>오일순환율(OCR)</b>은 합산 질량 중 오일의 비율입니다. 유량계에서 냉매와 오일을 함께 측정하면 ‘냉매 + 오일’을 선택하세요. 합산 유량 100 kg/h에 OCR 5%라면 순냉매 95 kg/h로 계산합니다. 오일을 이미 제외했다면 ‘순냉매’를 선택하세요. 유량 기준을 바꿔도 입력 숫자는 유지됩니다. OCR이 0보다 크면 POE 오일 현열을 함께 계산합니다. 오일 종류 변경, 평균 비열 직접 입력 또는 유량만 보정도 가능합니다.</p>
 <p><b>냉방능력</b>에서 구할 값을 먼저 고르세요. 목표 냉방능력과 과냉도를 넣으면 필요 유량을, 목표 냉방능력과 유량을 넣으면 필요 과냉도를 역산합니다. 유량은 kg/h, 과냉도는 K 단위입니다. 초임계 운전은 가스쿨러 출구온도를 직접 입력합니다. 소비전력을 넣으면 COP도 표시됩니다.</p>
 <p id="offline">홈 화면에서 온라인으로 한 번 열고 ‘오프라인 준비 완료’가 표시되면 인터넷 없이 계산할 수 있습니다. 사이트 데이터를 지우면 다시 온라인으로 열어야 합니다. 조건은 외부로 전송되지 않습니다. 화면 아래의 결과 복사로 조건과 계산값을 함께 복사하세요.</p></dialog>
@@ -308,9 +324,51 @@ function cycle(m,pl,ph,t,flow,sub,exit,power,td,goal="kw",target=null,oil=null){
 }
 
 
+// Enthalpies per kg of refrigerant. Oil is referenced to the low-side saturation temperature.
+function evaporator(m,pl,ph,sc,hotT,flow,oil,heat,targetX){
+ ok(Number.isFinite(pl)&&Number.isFinite(ph)&&ph>pl,'팽창 전 압력이 팽창 후 압력보다 높아야 합니다.');
+ ok(Number.isFinite(flow)&&flow>0,'순냉매 유량을 확인하세요.');
+ const low=m.satp(pl),hi=ph<=m.pmax?m.satp(ph):null;
+ if(sc!==null){
+  ok(hi,'고압측 포화온도가 없습니다. 밸브 입구온도를 직접 입력하세요.');
+  ok(sc>=0,'과냉도는 0 K 이상이어야 합니다.');hotT=hi.t-sc
+ }
+ ok(!hi||hotT<=hi.t+1e-6,'밸브 입구온도가 포화온도보다 높습니다. 액 상태를 확인하세요.');
+ const valve=hi&&abs(hi.t-hotT)<1e-5?mix(hi,0):m.pt(ph,hotT);
+ const oilH=u=>oil?oil.ratio*(oil.h(u)-oil.h(low.t)):0;
+ const h0=valve.h+oilH(valve.t),hf=low.l.h,hg=low.v.h,latent=hg-hf;
+ const toKW=h=>(h-h0)*flow/3600;
+ const dry=toKW(hg);
+ function atPressure(h){
+  if(h>=hf-1e-8&&h<=hg+1e-8)return mix(low,Math.min(1,Math.max(0,(h-hf)/latent)));
+  const vapor=h>hg;
+  const left=vapor?low.t:m.lo,right=vapor?m.hi:low.t;
+  const total=t=>(abs(t-low.t)<1.1e-5?(vapor?hg:hf):m.pt(pl,t,true).h)+oilH(t);
+  ok(right>left&&h>=total(left)-1e-7&&h<=total(right)+1e-7,'출구 상태가 계산 온도 범위(−50 ~ 135 °C)를 벗어납니다. 열량과 유량을 확인하세요.');
+  const t=bisect(left,right,total,h);
+  if(abs(t-low.t)<1.1e-5)return mix(low,vapor?1:0);
+  return m.pt(pl,t);
+ }
+ const start=atPressure(h0);let finish;
+ if(targetX!==null){
+  ok(targetX>=0&&targetX<=1,'목표 건도는 0 ~ 1 사이로 입력하세요. 80%라면 0.8입니다.');
+  heat=toKW(hf+latent*targetX);
+  ok(heat>=-1e-8,'목표 건도가 팽창 직후 상태보다 낮습니다. '+(start.x!=null?'현재 입구 건도는 '+start.x.toFixed(4)+'입니다. ':'입구는 이미 과열증기입니다. ')+'이 목표에는 열을 제거해야 합니다.');
+  heat=Math.max(0,heat);finish=mix(low,targetX);
+ }else{
+  ok(heat>=0,'증발기 흡수열량은 0 kW 이상으로 입력하세요.');
+  finish=atPressure(h0+heat*3600/flow);
+ }
+ const oilKW=(oilH(finish.t)-oilH(valve.t))*flow/3600;
+ const refKW=(finish.h-valve.h)*flow/3600;
+ const meanCp=oil?oil.mean(valve.t,finish.t):0;
+ return {low,hi,valve,start,finish,heat,dry,refKW,oilKW,meanCp};
+}
+
+
 </script><script>const $=id=>document.getElementById(id), fmt=(x,n=3)=>Number(x).toFixed(n);
 let goal='kw',tab=0,mode='pt',by='p',out='sc',base='g',values={},m;
-const names=['냉매 물성','포화·건도','냉방능력'];
+const names=['냉매 물성','포화·건도','냉방능력','증발기'];
 const units={bar:1,kPa:100,MPa:0.1,psi:100000/6894.757293168,'kgf/cm²':100000/98066.5};
 const isP=id=>['p','pl','ph'].includes(id);
 let symbol='bar';
@@ -376,21 +434,24 @@ function oilFields(){
  '<div class="note" id="cpHint"></div></div>'
 }
 function setupCycleInputs(){
- if(tab!==2)return;
+ if(tab!==2&&tab!==3)return;
+ if(tab===3)$('fields').querySelectorAll('[data-x]').forEach(button=>button.onclick=()=>{
+   $('targetX').value=button.dataset.x;$('targetX').oninput();
+ });
  $('fields').querySelectorAll('[data-inlet]').forEach(btn=>btn.onclick=()=>chooseInlet(btn.dataset.inlet));
  $('basis').onchange=e=>{flowBasis=e.target.value;render()};
  $('oilKind').onchange=e=>{oilKind=e.target.value;render()};
  $('ocr').setAttribute('aria-describedby','oilHint');
- $(suctionMode).setAttribute('aria-describedby','converted');
+ if(tab===2)$(suctionMode).setAttribute('aria-describedby','converted');
 }
-function cycleInputs(){
+function cycleInputs(evap=false){
  const side=$('converted'),hint=$('oilHint');
  $('poePanel').hidden=!(Number(values.ocr)>0&&Number(values.ocr)<100);
  $('cpHint').textContent=poeCp[oilKind]?'비열 '+poeCp[oilKind][0].toFixed(2)+' (40 °C) · '+poeCp[oilKind][1].toFixed(2)+' (100 °C) kJ/kg·K. 구간 밖에서는 가까운 끝값을 사용합니다.':oilKind==='mass'?'현열을 제외하고 냉매 유량만 보정합니다.':'고압측 출구에서 흡입까지의 평균 비열을 입력하세요.';
- side.textContent='';side.classList.remove('invalid');
+ if(!evap){side.textContent='';side.classList.remove('invalid')}
  hint.textContent='OCR = 오일 질량 ÷ 합산 질량 × 100';
- let v;
- try{
+ let v={};
+ if(!evap)try{
   v=inletState();
   ok(v.sh>=0,suctionMode==='sh'?'흡입 과열도는 0 K 이상이어야 합니다.':'흡입온도가 포화온도보다 낮습니다.');
   ok(v.t>=-50&&v.t<=135,'흡입온도는 −50 ~ 135 °C 범위여야 합니다.');
@@ -407,7 +468,7 @@ function cycleInputs(){
  }
  const fraction=(100-ocr)/100;
  let flow=null;
- if(goal!=='flow'){
+ if(evap||goal!=='flow'){
   const entered=Number(values.flow);
   ok(values.flow!==''&&entered>0&&Number.isFinite(entered),flowLabel()+'은 0보다 커야 합니다.');
   flow=flowBasis==='mix'?entered*fraction:entered;
@@ -421,28 +482,72 @@ function flowSummary(flow,input){
  const mixed=flow/input.fraction,oil=mixed*input.ocr/100;
  const selected=flowBasis==='mix'?mixed:flow;
  ok(Number.isFinite(mixed)&&Number.isFinite(oil),'유량과 OCR을 확인하세요.');
- if(goal==='flow')$('oilHint').textContent='냉매 '+fmt(flow,2)+' · 오일 '+fmt(oil,2)+' kg/h';
+ if(tab===2&&goal==='flow')$('oilHint').textContent='냉매 '+fmt(flow,2)+' · 오일 '+fmt(oil,2)+' kg/h';
  return {mixed,oil,selected}
 }
 function oilRows(flow,input,f,c){
  let rows=row('합산 유량',f.mixed,'kg/h',2)+row('순냉매 유량',flow,'kg/h',2);
  if(input.ocr>0){
   rows+=row('오일 유량',f.oil,'kg/h',2)+row('오일순환율',input.ocr,'%',Math.max(2,Math.min(6,(String(input.ocr).split('.')[1]||'').length)));
-  if(flowBasis==='mix'&&goal==='kw')rows+=row('보정 전 냉방능력',c.refKW/input.fraction,'kW');
-  rows+=row('순냉매 기준 능력',c.refKW,'kW');
+  if(tab===2&&flowBasis==='mix'&&goal==='kw')rows+=row('보정 전 냉방능력',c.refKW/input.fraction,'kW');
+  rows+=row(tab===3?'냉매 엔탈피 기여분':'순냉매 기준 능력',c.refKW,'kW');
   if(input.oil){
    rows+=row('오일 현열 보정',c.oilKW,'kW',4)+row('오일 평균 비열',c.meanCp,'kJ/kg·K',3);
   }
-  rows+='<p class="note ocrNote">'+(flowBasis==='net'?'순냉매 입력값에서 오일을 다시 빼지 않습니다. ':'')+(input.oil?poeOptions[oilKind]+' · 팽창밸브 전단에서 흡입까지 오일의 온도 변화를 반영한 추정값입니다.':'유량만 보정했습니다.')+'</p>'
+  rows+='<p class="note ocrNote">'+(flowBasis==='net'?'순냉매 입력값에서 오일을 다시 빼지 않습니다. ':'')+(input.oil?poeOptions[oilKind]+(tab===3?' · 밸브 전단부터 증발기 출구까지의 오일 현열을 반영했습니다.':' · 팽창밸브 전단에서 흡입까지 오일의 온도 변화를 반영한 추정값입니다.'):'유량만 보정했습니다.')+'</p>'
  }
  return rows
+}
+
+
+let evapGoal='quality',lastEvap=null;
+function evapGoals(){
+ $('goals').innerHTML='<div class="segment evapTabs"><button type="button" data-evap="quality" aria-pressed="'+(evapGoal==='quality')+'">출구 건도 구하기</button><button type="button" data-evap="heat" aria-pressed="'+(evapGoal==='heat')+'">필요 kW 구하기</button></div>';
+ $('goals').querySelectorAll('button').forEach(btn=>btn.onclick=()=>{
+  if(evapGoal===btn.dataset.evap)return;
+  if(lastEvap){
+   if(evapGoal==='heat')values.evapKW=lastEvap.heat;
+   else values.targetX=lastEvap.finish.x??1;
+  }
+  evapGoal=btn.dataset.evap;render()
+ });
+ $('run').textContent='증발기 계산'
+}
+function evapFields(){
+ const hp=out==='sc'?field('sc','과냉도','K'):field('exit','밸브 입구온도','°C');
+ const demand=evapGoal==='quality'?field('evapKW','흡수열량','kW'):field('targetX','목표 출구 건도','0 ~ 1');
+ return select('out','팽창밸브 입구 조건',out,{sc:'과냉도 입력',exit:'온도 직접 입력'})+
+ field('ph','팽창 전 압력',unit())+hp+field('pl','팽창 후 압력',unit())+field('flow',flowLabel(),'kg/h')+
+ '<div class="wide evapGoalBox">'+demand+(evapGoal==='heat'?'<div class="presets"><button type="button" data-x="0.5">50%</button><button type="button" data-x="0.8">80%</button><button type="button" data-x="1">100%</button></div>':'<div class="evapHelp">증발기에서 냉매와 오일이 흡수한 열을 입력합니다.</div>')+'</div>'+
+ oilFields()
+}
+function evapResult(v){
+ lastEvap=null;
+ const input=cycleInputs(true),flow=input.flow;
+ const split=flowSummary(flow,input);
+ const z=evaporator(m,v('pl'),v('ph'),out==='sc'?v('sc'):null,out==='exit'?v('exit'):null,flow,input.oil,evapGoal==='quality'?v('evapKW'):null,evapGoal==='heat'?v('targetX'):null);
+ const {low,valve,start,finish,heat,dry}=z;
+ const quality=q=>q.x==null?q.phase:'x = '+fmt(q.x,4);
+ const thermal=q=>q.t>low.t?'과열도':'과냉도';
+ let html=evapGoal==='heat'?hero('필요 흡수열량',fmt(heat),'kW','목표 출구 건도 '+fmt(finish.x,4)+' · '+fmt(100*finish.x,2)+'%'):
+ finish.x!=null?hero('증발기 출구 건도',fmt(finish.x,4),'','증기 질량비 '+fmt(finish.x*100,2)+'% · 흡수열량 '+fmt(heat)+' kW'):
+ hero('출구 '+thermal(finish),fmt(abs(finish.t-low.t),2),'K',finish.phase+' · 건도 적용 범위 밖');
+ html+='<div class="evapTrack"><div><small>팽창 직후</small><b>'+quality(start)+'</b></div><span>→</span><div><small>증발기 출구</small><b>'+quality(finish)+'</b></div></div>';
+ html+=row('흡수열량',heat,'kW')+row('팽창 후 압력',scale(low.p),unit(),precision())+row('증발온도',low.t,'°C',2)+row('밸브 입구온도',valve.t,'°C',2)+row('증발기 출구온도',finish.t,'°C',2);
+ if(dry>=0)html+=row('건도 1까지 총 열량',dry,'kW')+(heat<dry-1e-8?row('추가 필요 열량',dry-heat,'kW'):heat>dry+1e-8?row('과열 구간 열량',heat-dry,'kW'):'');
+ else html+='<p class="note evapMsg">팽창 직후 이미 과열증기입니다.</p>';
+ html+=oilRows(flow,input,split,z);
+ const points=[valve,start,finish];
+ html+='<table><tr><th>상태점</th><th>°C</th><th>'+unit()+'</th><th>kJ/kg</th></tr>'+points.map((q,i)=>'<tr><td>'+['밸브 입구','팽창 직후','증발기 출구'][i]+'</td><td>'+fmt(q.t,2)+'</td><td>'+digits(scale(q.p))+'</td><td>'+fmt(q.h)+'</td></tr>').join('')+'</table>';
+ html+='<p class="note evapMsg">표의 엔탈피와 건도는 냉매 기준입니다. 팽창 과정은 '+(input.oil?'혼합물 ':'')+'등엔탈피, 증발기는 등압으로 가정합니다. 건도 0은 포화액, 1은 포화증기입니다.</p>'+plot(points);
+ lastEvap=z;return {html,phase:finish.phase}
 }
 
 
 function reset(){
  let co=$('gas').value==='R744';m=model($('gas').value);
  let p=co?30:3.01325;
- values={p:p,t:10,ts:0,h:co?455:407,s:co?1.96:1.75,x:.5,pl:p,ph:(co?90:15.01325),tsu:10,sh:10-m.satp(p).t,ocr:0,cpOil:'',flow:274.6,target:co?12:m.name==="R1234yf"?7.7:m.name==="R290"?22:10,sc:5,exit:co?35:45,power:'',td:''};
+ values={p:p,t:10,ts:0,h:co?455:407,s:co?1.96:1.75,x:.5,pl:p,ph:(co?90:15.01325),tsu:10,sh:10-m.satp(p).t,evapKW:5,targetX:0.8,ocr:0,cpOil:'',flow:274.6,target:co?12:m.name==="R1234yf"?7.7:m.name==="R290"?22:10,sc:5,exit:co?35:45,power:'',td:''};
  out=co?'exit':'sc';render()
 }
 function field(id,label,u,wide=false,optional=false){
@@ -458,6 +563,7 @@ function select(id,label,v,options){
 }
 function gasCooler(){return Number(values.ph)>m.pc}
 function goals(){
+ if(tab===3){evapGoals();return}
  const items={kw:'냉방능력',flow:'필요 유량',sub:gasCooler()?'출구온도':'필요 과냉도'};
  $('goals').innerHTML=tab!==2?'':'<div class="segment">'+Object.keys(items).map(k=>'<button type="button" data-goal="'+k+'" aria-pressed="'+(k===goal)+'">'+items[k]+'</button>').join('')+'</div>';
  $('goals').querySelectorAll('button').forEach(btn=>btn.onclick=()=>{goal=btn.dataset.goal;render()});
@@ -468,6 +574,7 @@ function render(){
  let p=field('p','압력',unit()),s='';
  if(!tab)s=select('mode','입력 조합',mode,{pt:'압력 + 온도',ph:'압력 + 엔탈피',ps:'압력 + 엔트로피'})+p+(mode==='pt'?field('t','온도','°C'):mode==='ph'?field('h','엔탈피','kJ/kg'):field('s','엔트로피','kJ/kg·K'));
  else if(tab===1)s=select('by','포화 조건',by,{p:'압력 기준',t:'온도 기준'})+(by==='p'?p:field('ts','온도','°C'))+field('x','건도','0 ~ 1');
+ else if(tab===3)s=evapFields();
  else {
  s=(goal==='kw'?'':field('target','목표 냉방능력','kW',goal==='flow'))+(goal==='sub'?field('flow',flowLabel(),'kg/h'):'')+
  field('pl','흡입압력',unit())+field('ph','토출압력',unit())+inletFields()+(goal==='kw'?field('flow',flowLabel(),'kg/h'):'');
@@ -476,7 +583,7 @@ function render(){
  s+='<details class="wide extra" '+(values.td!==''||values.power!==''?'open':'')+'><summary>토출온도 · 소비전력 입력 (선택)</summary><div class="grid">'+field('td','토출온도','°C',false,true)+field('power','소비전력','kW',false,true)+'</div></details>'
  }
  $('fields').innerHTML=s;setupCycleInputs();$('hint').textContent=atm()+' · 온도 −50 ~ 135 °C';$('refatm').textContent=atm()+'으로 환산합니다.';$('ranges').textContent='R744 '+pf(150,'a')+', 나머지는 '+pf(60,'a');
- $('fields').querySelectorAll('input').forEach(i=>i.oninput=()=>{values[i.id]=readValue(i.id,i.value);if(i.id==='ph')goals();calc()});
+ $('fields').querySelectorAll('input').forEach(i=>i.oninput=()=>{values[i.id]=readValue(i.id,i.value);if(i.id==='ph'&&tab===2)goals();calc()});
  $('fields').querySelectorAll('input').forEach(i=>i.addEventListener('focus',()=>{requestAnimationFrame(()=>{if(i===document.activeElement)i.select()})}));
  $('fields').querySelectorAll('.neg').forEach(btn=>btn.onclick=e=>{e.preventDefault();let i=$(btn.dataset.id);i.value=i.value.startsWith('-')?i.value.slice(1):'-'+i.value;i.oninput()});
  for(let id of ['mode','by','out'])if($(id))$(id).onchange=e=>{if(id==='mode'){
@@ -526,7 +633,8 @@ function calc(){
  }else if(tab===1){
  let a=by==='p'?m.satp(p('p')):m.sat(v('ts')),q=mix(a,v('x'));phase=q.phase;
  html=hero('포화온도',fmt(a.t,2),'°C','<span class="reading">'+pf(a.p)+'</span>　·　<span class="reading">'+pf(a.p,other())+'</span>')+row('증발잠열',a.v.h-a.l.h,'kJ/kg')+satTable(a)+'<br>'+state(q)+plot([q])
- }else{
+ }else if(tab===3){const e=evapResult(v);html=e.html;phase=e.phase}
+ else{
  let inlet=cycleInputs();
  let c=cycle(m,p('pl'),p('ph'),inlet.t,inlet.flow,goal!=='sub'&&out==='sc'?v('sc'):null,goal!=='sub'&&out==='exit'?v('exit'):null,opt('power'),opt('td'),goal,goal==='kw'?null:v('target'),inlet.oil);
  let {a,b,c1,c2,c3,x,dh,kw,flow,power,pl,ph}=c;phase=b?'응축 운전':'초임계 운전';
@@ -544,7 +652,7 @@ function calc(){
  }catch(e){$('export').hidden=true;$('run').innerHTML='<span>입력 조건 확인</span><span>사유 보기</span>';$('phase').textContent='';$('result').innerHTML='<div class="error"></div>';$('result').firstChild.textContent=e.message}
 }
 document.querySelectorAll('.tabs button').forEach((btn,i)=>btn.onclick=()=>{tab=i;document.querySelector('.on').classList.remove('on');btn.classList.add('on');window.scrollTo(0,0);render()});
-$('gas').onchange=reset;$('reset').onclick=()=>{mode='pt';by='p';suctionMode='tsu';flowBasis='mix';oilKind='b85';reset()};
+$('gas').onchange=reset;$('reset').onclick=()=>{mode='pt';by='p';evapGoal='quality';suctionMode='tsu';flowBasis='mix';oilKind='b85';reset()};
 $('punit').onchange=$('unit').onchange=changePressure;
 $('form').onsubmit=e=>{e.preventDefault();document.activeElement?.blur();calc();$('output').scrollIntoView({behavior:'smooth'})};
 function showSheet(id){const d=$(id);if(d.showModal)d.showModal();else d.setAttribute('open','')}
@@ -559,11 +667,11 @@ $('export').onclick=()=>{
  const val=input.tagName==='SELECT'?input.selectedOptions[0].textContent:input.value+' '+l.querySelector('span').textContent;
  return (l.dataset.label||l.firstChild.textContent)+' '+val;
  }).filter(Boolean);
- const vals=Array.from($('result').querySelectorAll('.result,.row,table')).map(item=>{
+ const vals=Array.from($('result').querySelectorAll('.result,.row,table,.evapTrack')).map(item=>{
  if(item.matches('table'))return Array.from(item.rows).map(tr=>Array.from(tr.cells).map(td=>td.innerText.replace(/\n/g,' ')).join('  ')).join('\n');
  return item.innerText.replace(/\n/g,' ').trim()
  });
- $('copytext').value=['냉매노트  ·  '+$('title').textContent,'','[입력 조건]',...entries,'','[계산 결과]',...vals,...(tab===2&&Number(values.ocr)>0?['','OCR은 합산 질량 기준입니다.',oilKind==='mass'?'오일 현열 제외':poeOptions[oilKind]+' · 오일과 냉매의 각 지점 온도가 같다고 가정합니다. 냉매 용해와 혼합열은 제외합니다.']:[]),'',atm()].join('\n');
+ $('copytext').value=['냉매노트  ·  '+$('title').textContent,'','[입력 조건]',...entries,'','[계산 결과]',...vals,...(tab>=2&&Number(values.ocr)>0?['','OCR은 합산 질량 기준입니다.',oilKind==='mass'?'오일 현열 제외':poeOptions[oilKind]+' · 오일과 냉매의 각 지점 온도가 같다고 가정합니다. 냉매 용해와 혼합열은 제외합니다.']:[]),'',atm()].join('\n');
  $('copystate').textContent='내용을 길게 눌러 선택하거나 아래 버튼으로 복사하세요.';
  showSheet('summary');
 };
@@ -595,25 +703,34 @@ document.getElementById('app').hidden=false;
   $('installTitle').textContent='오프라인 저장을 확인해 주세요';
   help.open=true;
  };
+ async function verifyCache(){
+  const current=navigator.serviceWorker.controller;
+  if(!current)return false;
+  const channel=new MessageChannel();
+  return await new Promise(resolve=>{
+    const end=ok=>{clearTimeout(timeout);channel.port1.close();resolve(ok)};
+    const timeout=setTimeout(()=>end(false),1100);
+    channel.port1.onmessage=e=>end(e.data==='refnote-15a');
+    current.postMessage('verify-15a',[channel.port2]);
+  });
+ }
  async function attempt(){
   state.textContent='저장 중…';retry.hidden=true;
   try{
    if(!window.isSecureContext||!navigator.serviceWorker)throw Error();
-   await Promise.race([new Promise((_,reject)=>setTimeout(reject,22000)),(async()=>{
-     const registration=await navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'});
-     const active=(await navigator.serviceWorker.ready).active;
-     if(registration.waiting||registration.installing){
-       const next=registration.waiting||registration.installing;
-       if(next.state!=='activated'&&next.state!=='redundant')await new Promise(resolve=>{
-        next.addEventListener('statechange',()=>{if(['activated','redundant'].includes(next.state))resolve()});
-       });
+   await Promise.race([new Promise((_,reject)=>setTimeout(reject,24000)),(async()=>{
+     const sw=navigator.serviceWorker;
+     const registration=await sw.register('./sw.js',{scope:'./',updateViaCache:'none'});
+     await sw.ready;
+     if(await verifyCache())return;
+     if(!registration.installing&&!registration.waiting){
+       try{await registration.update()}catch{}
      }
-     if(!navigator.serviceWorker.controller)await new Promise(resolve=>navigator.serviceWorker.addEventListener('controllerchange',resolve,{once:true}));
-     const channel=new MessageChannel();
-     await new Promise((resolve,reject)=>{
-      channel.port1.onmessage=e=>{channel.port1.close();if(e.data===true)resolve();else reject()};
-      (navigator.serviceWorker.controller||active).postMessage('check-offline',[channel.port2]);
-     });
+     for(let n=0;n<14;n++){
+       if(await verifyCache())return;
+       await new Promise(r=>setTimeout(r,170));
+     }
+     throw Error('Cache not ready');
    })()]);
    ready();
   }catch{fail()}
